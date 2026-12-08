@@ -8,7 +8,7 @@ from app.config import get_settings
 log = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
-def index() -> Pinecone:
+def index() -> Pinecone.index:
     s = get_settings()
     if not s.pinecone_api_key or not s.pinecone_index_name:
         raise RuntimeError("Pinecone api key or index name is not set" )
@@ -18,7 +18,7 @@ def index() -> Pinecone:
     try:
         info = pc.describe_index(name)
     except Exception as e:
-        if getattr(e, 'status', None) == 404:
+        if getattr(e, 'status', None) != 404:
             raise
         log.info('Creating Pinecone index %s with dimension %d, metric=cosine', name, s.embed_dim)
         try:
@@ -66,6 +66,7 @@ def search(tenant, vector, groups, owner, limit=5):
             for m in result.matches
             ]
 
+@trace("delete")
 def delete_document(tenant, ids):
     if ids:
         index().delete(ids=ids, namespace=namespace(tenant))
