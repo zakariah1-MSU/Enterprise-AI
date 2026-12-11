@@ -1,43 +1,13 @@
+"""PostgreSQL access: SQLAlchemy sessions for the web app and raw psycopg connections for scripts."""
+
 import json
 from contextlib import contextmanager
 
 import psycopg
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from psycopg.rows import dict_row
+
 
 from app.config import get_settings
-
-
-database_url = get_settings().database_url
-
-
-def _libpq_url(url: str) -> str:
-    """Plain postgresql:// URL for psycopg.connect (strips any SQLAlchemy driver suffix)."""
-    scheme, sep, rest = url.partition('://')
-    return f"{scheme.split('+')[0]}{sep}{rest}" if sep else url
-
-
-def _sqlalchemy_url(url: str) -> str:
-    """Force SQLAlchemy to use psycopg 3 (psycopg2 is not installed)."""
-    url = _libpq_url(url)
-    for prefix in ('postgresql://', 'postgres://'):
-        if url.startswith(prefix):
-            return 'postgresql+psycopg://' + url[len(prefix):]
-    return url
-
-
-engine = create_engine(_sqlalchemy_url(database_url), echo=False, pool_pre_ping=True)
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-
-def get_db():
-    """FastAPI dependency: use with Depends(get_db), not in a `with` statement."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @contextmanager
@@ -46,12 +16,24 @@ def get_conn():
 
     Commits on success, rolls back on error, always closes.
     """
-    with psycopg.connect(_libpq_url(database_url)) as conn:
+    url = get_settings().database_url
+    if not url:
+        raise RuntimeError("DATABASE_URL is missing from .env")
+    with psycopg.connect(url, row_factory=dict_row, connect_timeout=10) as conn:
         yield conn
 
 
-def audit(conn, actor, tenent, action, detail):
+def audit(conn, actor, tenant, action, detail):
+    """Record an audit event.
+
+    Args:
+        conn: Open database connection; the caller controls the transaction.
+        actor: Who performed the action (user subject or service name).
+        tenant: Tenant/workspace the action belongs to.
+        action: Short action name, e.g. 'ingest_ready'.
+        detail: JSON-serializable dict with extra information about the event.
+    """
     conn.execute(
-        'INSERT INTO audit_events (actor, tenent_id, action, detail) VALUES (%s, %s, %s, %s)',
-        (actor, tenent, action, json.dumps(detail))
+        "INSERT INTO audit_events (actor, tenant_id, action, detail) VALUES (%s, %s, %s, %s)",
+        (actor, tenant, action, json.dumps(detail)),
     )
