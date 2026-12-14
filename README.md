@@ -1,8 +1,8 @@
-# Enterprise AI (Atlas)
+# Enterprise AI 
 
 Enterprise AI is a FastAPI application for asking grounded questions across organizational documents. It uploads files to Amazon S3, extracts and chunks their text, creates embeddings with Amazon Bedrock, stores the vectors in Pinecone, and answers questions through an access-controlled LangGraph RAG pipeline.
 
-The included web interface is a single-workspace demonstration named **Atlas**. It supports document upload, cited chat, conversation history, feedback, administrative metrics, deterministic guardrail checks, and a human-in-the-loop approval queue.
+The included web interface is a single-workspace demonstration. It supports document upload, cited chat, conversation history, feedback, administrative metrics, deterministic guardrail checks, and a human-in-the-loop approval queue.
 
 ## Features
 
