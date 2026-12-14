@@ -157,7 +157,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
-          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
 
           BEDROCK_EMBED_MODEL: ${{ secrets.BEDROCK_EMBED_MODEL }}
           BEDROCK_CHAT_MODEL: ${{ secrets.BEDROCK_CHAT_MODEL }}
@@ -186,7 +186,7 @@ jobs:
             AWS_ACCESS_KEY_ID
             AWS_SECRET_ACCESS_KEY
             AWS_REGION
-            S3_BUCKET
+            S3_BUCKET_NAME
             BEDROCK_EMBED_MODEL
             BEDROCK_CHAT_MODEL
             EMBED_DIM
@@ -234,7 +234,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
           AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
-          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
 
           # Bedrock
           BEDROCK_EMBED_MODEL: ${{ secrets.BEDROCK_EMBED_MODEL }}
@@ -271,7 +271,7 @@ jobs:
             -e AWS_SECRET_ACCESS_KEY \
             -e AWS_REGION \
             -e AWS_DEFAULT_REGION \
-            -e S3_BUCKET \
+            -e S3_BUCKET_NAME \
             -e BEDROCK_EMBED_MODEL \
             -e BEDROCK_CHAT_MODEL \
             -e EMBED_DIM \
