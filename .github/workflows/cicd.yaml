@@ -298,24 +298,22 @@ jobs:
         run: |
           set -euo pipefail
 
-          sleep 10
+          for attempt in {1..12}; do
+            if curl --noproxy '*' --fail --silent --show-error \
+              --connect-timeout 3 --max-time 10 \
+              http://127.0.0.1:8000/health/live \
+              > /dev/null 2>&1; then
+              echo "Enterprise AI liveness check passed"
+              exit 0
+            fi
+            echo "Liveness check attempt $attempt/12 failed; retrying in 5 seconds"
+            sleep 5
+          done
 
-          if ! docker inspect \
-            -f '{{.State.Running}}' \
-            enterprise-ai | grep -qx true; then
-
-            echo "::error::Container is not running"
-            docker logs --tail 100 enterprise-ai
-            exit 1
-          fi
-
-          curl --fail --silent --show-error \
-            --retry 5 \
-            --retry-delay 3 \
-            http://127.0.0.1:8000/ \
-            > /dev/null
-
-          echo "Enterprise AI deployed successfully"
+          echo "::error::Enterprise AI did not become reachable on port 8000"
+          docker inspect -f 'Container status: {{.State.Status}} (running={{.State.Running}}, exit={{.State.ExitCode}})' enterprise-ai || true
+          docker logs --tail 100 enterprise-ai || true
+          exit 1
 
       # ----------------------------------------
       # CLEANUP
